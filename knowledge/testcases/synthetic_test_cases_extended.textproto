@@ -1,0 +1,745 @@
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "api-gateway-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc01-clean-linear"
+      span_id: "tc01_gw1"
+      parent_span_id: ""
+      name: "gateway root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459400000000000
+      end_time_unix_nano:   1730459401000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "catalog-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc01-clean-linear"
+      span_id: "tc01_cat1"
+      parent_span_id: "tc01_gw1"
+      name: "catalog step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459401000000000
+      end_time_unix_nano:   1730459402000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "billing-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc01-clean-linear"
+      span_id: "tc01_bill1"
+      parent_span_id: "tc01_cat1"
+      name: "billing step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459402000000000
+      end_time_unix_nano:   1730459403000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "shipping-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc01-clean-linear"
+      span_id: "tc01_ship1"
+      parent_span_id: "tc01_bill1"
+      name: "shipping step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459403000000000
+      end_time_unix_nano:   1730459404000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "api-gateway-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc02-clean-branch"
+      span_id: "tc02_gw1"
+      parent_span_id: ""
+      name: "gateway root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459410000000000
+      end_time_unix_nano:   1730459411000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "account-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc02-clean-branch"
+      span_id: "tc02_acc1"
+      parent_span_id: "tc02_gw1"
+      name: "account step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459411000000000
+      end_time_unix_nano:   1730459412000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "search-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc02-clean-branch"
+      span_id: "tc02_search1"
+      parent_span_id: "tc02_gw1"
+      name: "search step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459411000000000
+      end_time_unix_nano:   1730459412000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "order-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc03-clean-db"
+      span_id: "tc03_order1"
+      parent_span_id: ""
+      name: "order root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459420000000000
+      end_time_unix_nano:   1730459421000000000
+      attributes { key: "db.namespace" value { string_value: "order-db" } }
+      attributes { key: "db.collection.name" value { string_value: "orders" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "payment-core-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc03-clean-db"
+      span_id: "tc03_pay1"
+      parent_span_id: "tc03_order1"
+      name: "payment-core step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459421000000000
+      end_time_unix_nano:   1730459422000000000
+      attributes { key: "db.namespace" value { string_value: "payments-db" } }
+      attributes { key: "db.collection.name" value { string_value: "transactions" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "fulfillment-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc03-clean-db"
+      span_id: "tc03_full1"
+      parent_span_id: "tc03_pay1"
+      name: "fulfillment step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459422000000000
+      end_time_unix_nano:   1730459423000000000
+      attributes { key: "db.namespace" value { string_value: "fulfillment-db" } }
+      attributes { key: "db.collection.name" value { string_value: "shipments" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "api-gateway-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc04-clean-multicall"
+      span_id: "tc04_gw1"
+      parent_span_id: ""
+      name: "gateway root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459430000000000
+      end_time_unix_nano:   1730459431000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "recommendation-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc04-clean-multicall"
+      span_id: "tc04_rec1"
+      parent_span_id: "tc04_gw1"
+      name: "recommendation call"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459431000000000
+      end_time_unix_nano:   1730459432000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "analytics-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc04-clean-multicall"
+      span_id: "tc04_ana1"
+      parent_span_id: "tc04_gw1"
+      name: "analytics call"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459432000000000
+      end_time_unix_nano:   1730459433000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "account-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc05-fanin-no-fanout"
+      span_id: "tc05_acc1"
+      parent_span_id: ""
+      name: "account root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459440000000000
+      end_time_unix_nano:   1730459441000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "catalog-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc05-fanin-no-fanout"
+      span_id: "tc05_cat1"
+      parent_span_id: ""
+      name: "catalog root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459440000000000
+      end_time_unix_nano:   1730459441000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "summary-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc05-fanin-no-fanout"
+      span_id: "tc05_sum1"
+      parent_span_id: "tc05_acc1"
+      name: "summary via account"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459441000000000
+      end_time_unix_nano:   1730459442000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc05-fanin-no-fanout"
+      span_id: "tc05_sum2"
+      parent_span_id: "tc05_cat1"
+      name: "summary via catalog"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459441000000000
+      end_time_unix_nano:   1730459442000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "inventory-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc06-cycle"
+      span_id: "tc06_inv1"
+      parent_span_id: ""
+      name: "inventory root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459450000000000
+      end_time_unix_nano:   1730459451000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc06-cycle"
+      span_id: "tc06_inv2"
+      parent_span_id: "tc06_promo1"
+      name: "inventory re-enter (cycle)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459453000000000
+      end_time_unix_nano:   1730459454000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "pricing-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc06-cycle"
+      span_id: "tc06_price1"
+      parent_span_id: "tc06_inv1"
+      name: "pricing step 1"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459451000000000
+      end_time_unix_nano:   1730459452000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc06-cycle"
+      span_id: "tc06_price2"
+      parent_span_id: "tc06_inv2"
+      name: "pricing step 2 (repeated due to cycle)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459454000000000
+      end_time_unix_nano:   1730459455000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "promotions-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc06-cycle"
+      span_id: "tc06_promo1"
+      parent_span_id: "tc06_price1"
+      name: "promotions step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459452000000000
+      end_time_unix_nano:   1730459453000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "api-gateway-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_gw1"
+      parent_span_id: ""
+      name: "gateway root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459460000000000
+      end_time_unix_nano:   1730459461000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_gw2"
+      parent_span_id: "tc07_gw1"
+      name: "gateway call wrapper (1st rec call)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459461000000000
+      end_time_unix_nano:   1730459462000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_gw3"
+      parent_span_id: "tc07_gw1"
+      name: "gateway call wrapper (2nd rec call)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459464000000000
+      end_time_unix_nano:   1730459465000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "recommendation-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_rec1"
+      parent_span_id: "tc07_gw2"
+      name: "recommendation call #1"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459462000000000
+      end_time_unix_nano:   1730459463000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_rec2"
+      parent_span_id: "tc07_rec1"
+      name: "recommendation internal step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459463000000000
+      end_time_unix_nano:   1730459464000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_rec3"
+      parent_span_id: "tc07_gw3"
+      name: "recommendation call #2 (megaservice)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459465000000000
+      end_time_unix_nano:   1730459466000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource {
+    attributes { key: "service.name" value { string_value: "profile-service" } }
+  }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc07-megaservice-001"
+      span_id: "tc07_prof1"
+      parent_span_id: "tc07_rec2"
+      name: "profile step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459466000000000
+      end_time_unix_nano:   1730459467000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "order-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc08-weak-sharedp"
+      span_id: "tc08_order1"
+      parent_span_id: ""
+      name: "order root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459470000000000
+      end_time_unix_nano:   1730459471000000000
+      attributes { key: "db.namespace" value { string_value: "commerce-db" } }
+      attributes { key: "db.collection.name" value { string_value: "orders" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "billing-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc08-weak-sharedp"
+      span_id: "tc08_bill1"
+      parent_span_id: "tc08_order1"
+      name: "billing step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459471000000000
+      end_time_unix_nano:   1730459472000000000
+      attributes { key: "db.namespace" value { string_value: "commerce-db" } }
+      attributes { key: "db.collection.name" value { string_value: "invoices" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "account-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc09-strong-sharedp"
+      span_id: "tc09_acc1"
+      parent_span_id: ""
+      name: "account root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459480000000000
+      end_time_unix_nano:   1730459481000000000
+      attributes { key: "db.namespace" value { string_value: "identity-db" } }
+      attributes { key: "db.collection.name" value { string_value: "users" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "profile-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc09-strong-sharedp"
+      span_id: "tc09_prof1"
+      parent_span_id: "tc09_acc1"
+      name: "profile step"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459481000000000
+      end_time_unix_nano:   1730459482000000000
+      attributes { key: "db.namespace" value { string_value: "identity-db" } }
+      attributes { key: "db.collection.name" value { string_value: "users" } }
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "api-gateway-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_gw1"
+      parent_span_id: ""
+      name: "gateway root"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459490000000000
+      end_time_unix_nano:   1730459491000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "account-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_acc1"
+      parent_span_id: "tc10_gw1"
+      name: "account branch"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459491000000000
+      end_time_unix_nano:   1730459492000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "profile-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_prof1"
+      parent_span_id: "tc10_acc1"
+      name: "profile branch"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459492000000000
+      end_time_unix_nano:   1730459493000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "catalog-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_cat1"
+      parent_span_id: "tc10_gw1"
+      name: "catalog branch"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459491000000000
+      end_time_unix_nano:   1730459492000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "pricing-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_price1"
+      parent_span_id: "tc10_cat1"
+      name: "pricing branch"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459492000000000
+      end_time_unix_nano:   1730459493000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}
+
+resource_spans {
+  resource { attributes { key: "service.name" value { string_value: "summary-service" } } }
+  schema_url: "https://opentelemetry.io/schemas/1.27.0"
+  scope_spans {
+    scope { name: "example.instrumentation" version: "1.0.0" }
+    schema_url: "https://opentelemetry.io/schemas/1.27.0"
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_sum1"
+      parent_span_id: "tc10_prof1"
+      name: "summary convergence (via profile)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459493000000000
+      end_time_unix_nano:   1730459494000000000
+      status { code: STATUS_CODE_OK }
+    }
+    spans {
+      trace_id: "trace-tc10-intimacy-complex"
+      span_id: "tc10_sum2"
+      parent_span_id: "tc10_price1"
+      name: "summary convergence (via pricing)"
+      kind: SPAN_KIND_INTERNAL
+      start_time_unix_nano: 1730459493000000000
+      end_time_unix_nano:   1730459494000000000
+      status { code: STATUS_CODE_OK }
+    }
+  }
+}

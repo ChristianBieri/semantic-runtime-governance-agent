@@ -1,0 +1,41 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+# DISTINCT to avoid duplicates
+SELECT DISTINCT ?trace_ref ?divRef ?intRef ?convRef
+WHERE {
+    # 1.1) Retrieve diverging nodes by using the following subquery and return them as ?div
+    {
+        SELECT ?div
+        WHERE {
+            ?div rdf:type :TraceService .
+            # A node is considered diverging if it consists of >= 2 outgoing calls
+            ?div :callsTraceService ?ts1 .
+            ?div :callsTraceService ?ts2 .
+            FILTER(?ts1 != ?ts2)
+        }
+    }
+    # 1.2) Retrieve converging nodes by using the following subquery and return them as ?conv
+    {
+        SELECT ?conv
+        WHERE {
+            ?conv rdf:type :TraceService . 
+            # A node is considered converging if it consists of >= 2 incoming calls
+            ?ts1 :callsTraceService ?conv .
+            ?ts2 :callsTraceService ?conv .
+            FILTER(?ts1 != ?ts2)
+        }
+    }
+    # 2) Identify intermediate nodes based on the results of beforehand computed subqueries
+    ?div :callsTraceService+ ?int .
+    ?int :callsTraceService+ ?conv .
+   # 3) Propagate trace_ref and global_service_ref
+    ?div :trace_ref ?trace_ref .
+    ?int :trace_ref ?trace_ref .
+    ?conv :trace_ref ?trace_ref .
+    ?div :global_service_ref ?divRef .
+    ?int :global_service_ref ?intRef .
+    ?conv   :global_service_ref ?convRef .
+    # 4) Exclude endpoints to only return nodes in between
+    FILTER(?int != ?div && ?int != ?conv)
+}

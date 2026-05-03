@@ -1,0 +1,24 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+#################################################################
+#    GlobalServiceInferenceShape
+#################################################################
+
+INSERT {
+    ?gSvc rdf:type :GlobalService .
+    ?gSvc :service_name ?av .
+    ?this :belongsToGlobalService ?gSvc .
+}
+WHERE {
+    ?this :hasResource ?r .
+    ?r :hasAttribute ?a .
+    ?a :attr_key "service.name" .
+    ?a :attr_value ?av .
+    # Generate deterministic IRI for the Service individual and bind it to ?gSvc 
+    # so that it can be used within the CONSTRUCT statement
+    BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#globalSvc_", ENCODE_FOR_URI(?av))) AS ?gSvc)
+}

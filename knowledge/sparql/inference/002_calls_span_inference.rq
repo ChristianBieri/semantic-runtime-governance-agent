@@ -1,0 +1,25 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+#################################################################
+#    CallsSpanInferenceShape
+#################################################################
+
+INSERT {
+    ?parent :callsSpan ?child .
+} 
+WHERE {
+    ?parent rdf:type :Span .
+    ?child rdf:type :Span .
+    # Extract IDs to compare
+    ?parent :span_id ?sid .
+    ?child :parent_span_id ?pSid .
+    # Comparison to make sure that span_id and parent_span_id are identical
+    FILTER(?pSid = ?sid)
+    # Exclude root spans from appearing as children
+    # A span with an empty parent_span_id has no parent and must not be treated as a child
+    FILTER(STR(?pSid) != "")
+}

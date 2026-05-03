@@ -1,0 +1,35 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+#################################################################
+#    DBCollectionInferenceShape
+#################################################################
+
+INSERT {
+    ?dbR rdf:type :DBResource .
+    ?dbR :db_namespace ?ns .
+    ?gSvc :accessesDBResource ?dbR .
+
+    ?colR rdf:type :CollectionResource .
+    ?colR :collection_name ?col .
+    ?colR :inDBResource ?dbR .
+    ?gSvc :accessesCollectionResource ?colR .
+}
+WHERE {
+    ?s rdf:type :Span . 
+    ?s :hasAttribute ?a1 .
+    ?a1 :attr_key "db.namespace" .
+    ?a1 :attr_value ?ns .
+
+    ?s :hasAttribute ?a2 .
+    ?a2 :attr_key "db.collection.name" .
+    ?a2 :attr_value ?col .
+
+    ?s :belongsToGlobalService ?gSvc .
+
+    BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#db_resource_", ENCODE_FOR_URI(?ns))) AS ?dbR)
+    BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#col_resource_",ENCODE_FOR_URI(?ns), "_", ENCODE_FOR_URI(?col))) AS ?colR)
+}

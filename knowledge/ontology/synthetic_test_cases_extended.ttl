@@ -1,0 +1,1047 @@
+@prefix : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix traceontology: <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology/> .
+@base <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+
+<http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology> rdf:type owl:Ontology ;
+                                                                       rdfs:comment "Ontology that represents OpenTelemetry Protocol Protocol Buffers trace schema, opentelemetry.proto.trace.v1, including its dependencies common.v1 and resource.v1"@en .
+
+#################################################################
+#    Datatypes
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attributeValue
+:attributeValue rdf:type rdfs:Datatype ;
+                owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                      owl:unionOf ( xsd:boolean
+                                                    xsd:double
+                                                    xsd:integer
+                                                    xsd:string
+                                                  )
+                                    ] .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#spanKind
+:spanKind rdf:type rdfs:Datatype ;
+          rdfs:comment "Datatype for kind" ;
+          owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                owl:oneOf [ rdf:type rdf:List ;
+                                            rdf:first "CLIENT" ;
+                                            rdf:rest [ rdf:type rdf:List ;
+                                                       rdf:first "CONSUMER" ;
+                                                       rdf:rest [ rdf:type rdf:List ;
+                                                                  rdf:first "INTERNAL" ;
+                                                                  rdf:rest [ rdf:type rdf:List ;
+                                                                             rdf:first "PRODUCER" ;
+                                                                             rdf:rest [ rdf:type rdf:List ;
+                                                                                        rdf:first "SERVER" ;
+                                                                                        rdf:rest rdf:nil
+                                                                                      ]
+                                                                           ]
+                                                                ]
+                                                     ]
+                                          ]
+                              ] .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#statusCode
+:statusCode rdf:type rdfs:Datatype ;
+            rdfs:comment "Datatype for Status code" ;
+            owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                  owl:oneOf [ rdf:type rdf:List ;
+                                              rdf:first "STATUS_CODE_ERROR" ;
+                                              rdf:rest [ rdf:type rdf:List ;
+                                                         rdf:first "STATUS_CODE_OK" ;
+                                                         rdf:rest [ rdf:type rdf:List ;
+                                                                    rdf:first "STATUS_CODE_UNSET" ;
+                                                                    rdf:rest rdf:nil
+                                                                  ]
+                                                       ]
+                                            ]
+                                ] .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasAttribute
+:hasAttribute rdf:type owl:ObjectProperty ;
+              rdfs:domain [ rdf:type owl:Class ;
+                            owl:unionOf ( :Event
+                                          :Link
+                                          :Resource
+                                          :Scope
+                                          :Span
+                                        )
+                          ] ;
+              rdfs:range :Attribute ;
+              rdfs:comment "Associates the classes Event, Link, Resource, Scope, Span with their descriptive attribute(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasEvent
+:hasEvent rdf:type owl:ObjectProperty ;
+          rdfs:domain :Span ;
+          rdfs:range :Event ;
+          rdfs:comment "Links a Span to its associated event(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasLink
+:hasLink rdf:type owl:ObjectProperty ;
+         rdfs:domain :Span ;
+         rdfs:range :Link ;
+         rdfs:comment "Links a Span to other Span(s), indicating causal or asynchronous relationship(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasParentSpan
+:hasParentSpan rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain :Span ;
+               rdfs:range :Span ;
+               rdfs:comment "Represents the relationship between Spans by linking a child span to its parent Span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasResource
+:hasResource rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain :Span ;
+             rdfs:range :Resource ;
+             rdfs:comment "Links a Span to the Resource context in which it was created"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasScope
+:hasScope rdf:type owl:ObjectProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain :Span ;
+          rdfs:range :Scope ;
+          rdfs:comment "Links a Span to its instrumentation Scope"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasSpan
+:hasSpan rdf:type owl:ObjectProperty ;
+         rdfs:domain :Trace ;
+         rdfs:range :Span ;
+         rdfs:comment "Represents the relationship between a Trace and its Span(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasStatus
+:hasStatus rdf:type owl:ObjectProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain :Span ;
+           rdfs:range :Status ;
+           rdfs:comment "Associates a span with its final status information"@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attr_key
+:attr_key rdf:type owl:DatatypeProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain :Attribute ;
+          rdfs:range xsd:string ;
+          rdfs:comment "Attribute key" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attr_value
+:attr_value rdf:type owl:DatatypeProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain :Attribute ;
+            rdfs:range :attributeValue ;
+            rdfs:comment "Attribute value" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#code
+:code rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain :Status ;
+      rdfs:range :statusCode ;
+      rdfs:comment "Status code" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_attributes_count
+:dropped_attributes_count rdf:type owl:DatatypeProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain [ rdf:type owl:Class ;
+                                        owl:unionOf ( :Event
+                                                      :Link
+                                                      :Resource
+                                                      :Scope
+                                                      :Span
+                                                    )
+                                      ] ;
+                          rdfs:range xsd:nonNegativeInteger ;
+                          rdfs:comment "Number of dropped Event, Link, Resource, Scope, Span attributes" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_events_count
+:dropped_events_count rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :Span ;
+                      rdfs:range xsd:nonNegativeInteger ;
+                      rdfs:comment "Number of dropped Events" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_links_count
+:dropped_links_count rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain :Span ;
+                     rdfs:range xsd:nonNegativeInteger ;
+                     rdfs:comment "Number of dropped Links" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#end_time_unix_nano
+:end_time_unix_nano rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain :Span ;
+                    rdfs:range xsd:nonNegativeInteger ;
+                    rdfs:comment "End timestamp of the Span (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#flags
+:flags rdf:type owl:DatatypeProperty ,
+                owl:FunctionalProperty ;
+       rdfs:domain [ rdf:type owl:Class ;
+                     owl:unionOf ( :Link
+                                   :Span
+                                 )
+                   ] ;
+       rdfs:range xsd:nonNegativeInteger ;
+       rdfs:comment "Binary encoding for Trace-specific information (bits 0-7 represent the trace flags as defined by the World Wide Web Consortium (W3C) trace context specification, while bits 8-9 encode whether the parent span context was propagated remotely)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#kind
+:kind rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain :Span ;
+      rdfs:range :spanKind ;
+      rdfs:comment "Specifies additional relationships (besides parent/child relationships) between Spans, thereby providing a hint to tracing backend as how the Trace should be assembled" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#message
+:message rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain :Status ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Human-readable Status message" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#name
+:name rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain [ rdf:type owl:Class ;
+                    owl:unionOf ( :Event
+                                  :Scope
+                                  :Span
+                                )
+                  ] ;
+      rdfs:range xsd:string ;
+      rdfs:comment "Human-readable description of the Span’s operation, name of the Event or name of the instrumentation Scope" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#parent_span_id
+:parent_span_id rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :Span ;
+                rdfs:range xsd:string ;
+                rdfs:comment "Unique identifier of the parent Span. Empty for root Spans (builds the hierarchy)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#schema_url
+:schema_url rdf:type owl:DatatypeProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain [ rdf:type owl:Class ;
+                          owl:unionOf ( :Resource
+                                        :Scope
+                                      )
+                        ] ;
+            rdfs:range xsd:string ;
+            rdfs:comment """URL pointing to the schema that describes the structure and semantics 
+of the Resource or Scope""" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#span_id
+:span_id rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain [ rdf:type owl:Class ;
+                       owl:unionOf ( :Link
+                                     :Span
+                                   )
+                     ] ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Unique identifier for the Span within the Trace" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#start_time_unix_nano
+:start_time_unix_nano rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :Span ;
+                      rdfs:range xsd:nonNegativeInteger ;
+                      rdfs:comment "Start timestamp of the Span (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#time_unix_nano
+:time_unix_nano rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :Event ;
+                rdfs:range xsd:nonNegativeInteger ;
+                rdfs:comment "Timestamp of the Event (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#trace_id
+:trace_id rdf:type owl:DatatypeProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain [ rdf:type owl:Class ;
+                        owl:unionOf ( :Link
+                                      :Span
+                                      :Trace
+                                    )
+                      ] ;
+          rdfs:range xsd:string ;
+          rdfs:comment "Unique identifier for the Trace. Shared across all Spans in the same Trace" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#trace_state
+:trace_state rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain [ rdf:type owl:Class ;
+                           owl:unionOf ( :Link
+                                         :Span
+                                       )
+                         ] ;
+             rdfs:range xsd:string ;
+             rdfs:comment "Key-value pairs for vendor-specific extensions (e.g., vendor propagation, cloud context, hybrid systems)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#version
+:version rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain :Scope ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Version of the instrumentation Scope" .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Attribute
+:Attribute rdf:type owl:Class ;
+           rdfs:subClassOf [ rdf:type owl:Restriction ;
+                             owl:onProperty :attr_key ;
+                             owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                             owl:onDataRange xsd:string
+                           ] ,
+                           [ rdf:type owl:Restriction ;
+                             owl:onProperty :attr_value ;
+                             owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                             owl:onDataRange :attributeValue
+                           ] ;
+           rdfs:comment "Key–value metadata element describing details of the classes Event, Link, Resource, Scope or Span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Event
+:Event rdf:type owl:Class ;
+       rdfs:subClassOf [ rdf:type owl:Restriction ;
+                         owl:onProperty :name ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onDataRange xsd:string
+                       ] ,
+                       [ rdf:type owl:Restriction ;
+                         owl:onProperty :time_unix_nano ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onDataRange xsd:nonNegativeInteger
+                       ] ;
+       rdfs:comment "Time-stamped annotation for a span that provides a meaningful point in time"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Link
+:Link rdf:type owl:Class ;
+      rdfs:subClassOf [ rdf:type owl:Restriction ;
+                        owl:onProperty :span_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :trace_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ;
+      owl:hasKey ( :span_id
+                   :trace_id
+                 ) ;
+      rdfs:comment "References another span (in same or different trace) to express causal or asynchronous relationships across traces"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Resource
+:Resource rdf:type owl:Class ;
+          rdfs:comment "Describes the service/component producing the span (e.g., service name, host, deployment)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Scope
+:Scope rdf:type owl:Class ;
+       rdfs:comment "Instrumentation scope (e.g., library name and version) that produces the span data"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Span
+:Span rdf:type owl:Class ;
+      rdfs:subClassOf [ rdf:type owl:Restriction ;
+                        owl:onProperty :end_time_unix_nano ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:nonNegativeInteger
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :name ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :span_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :start_time_unix_nano ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:nonNegativeInteger
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :trace_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ;
+      owl:hasKey ( :span_id
+                   :trace_id
+                 ) ;
+      rdfs:comment "Single unit of work or operation within a trace"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Status
+:Status rdf:type owl:Class ;
+        rdfs:subClassOf [ rdf:type owl:Restriction ;
+                          owl:onProperty :code ;
+                          owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                          owl:onDataRange :statusCode
+                        ] ;
+        rdfs:comment "Final status of the span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Trace
+:Trace rdf:type owl:Class ;
+       rdfs:subClassOf [ rdf:type owl:Restriction ;
+                         owl:onProperty :hasSpan ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onClass :Span
+                       ] ;
+       owl:hasKey ( :trace_id
+                  ) ;
+       rdfs:comment "Logical composition of one or more spans"@en .
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( :Attribute
+                :Event
+                :Link
+                :Resource
+                :Scope
+                :Span
+                :Status
+                :Trace
+              )
+] .
+
+
+#################################################################
+#    Individuals, ChatGPT Generated Content for Testing
+#################################################################
+
+#################################################################
+# TESTCASE 01 – CLEAN LINEAR TRACE (NO ANTI-PATTERN)
+# api-gateway -> catalog -> billing -> shipping
+#################################################################
+
+:tc01_span_gw1 a :Span ;
+    :span_id "tc01_gw1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc01-clean-linear" ;
+    :hasResource :tc01_res_gateway .
+
+:tc01_span_cat1 a :Span ;
+    :span_id "tc01_cat1" ;
+    :parent_span_id "tc01_gw1" ;
+    :trace_id "trace-tc01-clean-linear" ;
+    :hasResource :tc01_res_catalog .
+
+:tc01_span_bill1 a :Span ;
+    :span_id "tc01_bill1" ;
+    :parent_span_id "tc01_cat1" ;
+    :trace_id "trace-tc01-clean-linear" ;
+    :hasResource :tc01_res_billing .
+
+:tc01_span_ship1 a :Span ;
+    :span_id "tc01_ship1" ;
+    :parent_span_id "tc01_bill1" ;
+    :trace_id "trace-tc01-clean-linear" ;
+    :hasResource :tc01_res_shipping .
+
+:tc01_res_gateway a :Resource ;
+    :hasAttribute :tc01_attr_gateway_name .
+:tc01_attr_gateway_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "api-gateway-service" .
+
+:tc01_res_catalog a :Resource ;
+    :hasAttribute :tc01_attr_catalog_name .
+:tc01_attr_catalog_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "catalog-service" .
+
+:tc01_res_billing a :Resource ;
+    :hasAttribute :tc01_attr_billing_name .
+:tc01_attr_billing_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "billing-service" .
+
+:tc01_res_shipping a :Resource ;
+    :hasAttribute :tc01_attr_shipping_name .
+:tc01_attr_shipping_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "shipping-service" .
+
+
+#################################################################
+# TESTCASE 02 – CLEAN BRANCHING (NO CONVERGENCE; NO INTIMACY)
+# api-gateway -> account
+# api-gateway -> search
+# (no shared converging node)
+#################################################################
+
+:tc02_span_gw1 a :Span ;
+    :span_id "tc02_gw1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc02-clean-branch" ;
+    :hasResource :tc02_res_gateway .
+
+:tc02_span_acc1 a :Span ;
+    :span_id "tc02_acc1" ;
+    :parent_span_id "tc02_gw1" ;
+    :trace_id "trace-tc02-clean-branch" ;
+    :hasResource :tc02_res_account .
+
+:tc02_span_search1 a :Span ;
+    :span_id "tc02_search1" ;
+    :parent_span_id "tc02_gw1" ;
+    :trace_id "trace-tc02-clean-branch" ;
+    :hasResource :tc02_res_search .
+
+:tc02_res_gateway a :Resource ;
+    :hasAttribute :tc02_attr_gateway_name .
+:tc02_attr_gateway_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "api-gateway-service" .
+
+:tc02_res_account a :Resource ;
+    :hasAttribute :tc02_attr_account_name .
+:tc02_attr_account_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "account-service" .
+
+:tc02_res_search a :Resource ;
+    :hasAttribute :tc02_attr_search_name .
+:tc02_attr_search_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "search-service" .
+
+
+#################################################################
+# TESTCASE 03 – CLEAN DB USAGE (NO SHARED PERSISTENCE)
+# order -> payment-core -> fulfillment
+# each service uses different db.namespace
+#################################################################
+
+:tc03_span_order1 a :Span ;
+    :span_id "tc03_order1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc03-clean-db" ;
+    :hasResource :tc03_res_order ;
+    :hasAttribute :tc03_order_db_ns ;
+    :hasAttribute :tc03_order_db_col .
+
+:tc03_span_pay1 a :Span ;
+    :span_id "tc03_pay1" ;
+    :parent_span_id "tc03_order1" ;
+    :trace_id "trace-tc03-clean-db" ;
+    :hasResource :tc03_res_paymentcore ;
+    :hasAttribute :tc03_pay_db_ns ;
+    :hasAttribute :tc03_pay_db_col .
+
+:tc03_span_full1 a :Span ;
+    :span_id "tc03_full1" ;
+    :parent_span_id "tc03_pay1" ;
+    :trace_id "trace-tc03-clean-db" ;
+    :hasResource :tc03_res_fulfillment ;
+    :hasAttribute :tc03_full_db_ns ;
+    :hasAttribute :tc03_full_db_col .
+
+:tc03_res_order a :Resource ;
+    :hasAttribute :tc03_attr_order_name .
+:tc03_attr_order_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "order-service" .
+
+:tc03_res_paymentcore a :Resource ;
+    :hasAttribute :tc03_attr_paymentcore_name .
+:tc03_attr_paymentcore_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "payment-core-service" .
+
+:tc03_res_fulfillment a :Resource ;
+    :hasAttribute :tc03_attr_fulfillment_name .
+:tc03_attr_fulfillment_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "fulfillment-service" .
+
+:tc03_order_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "order-db" .
+:tc03_order_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "orders" .
+
+:tc03_pay_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "payments-db" .
+:tc03_pay_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "transactions" .
+
+:tc03_full_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "fulfillment-db" .
+:tc03_full_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "shipments" .
+
+
+#################################################################
+# TESTCASE 04 – CLEAN MULTI-CALL (NO MEGASERVICE)
+# gateway calls recommendation, then later calls analytics (not the same callee twice)
+#################################################################
+
+:tc04_span_gw1 a :Span ;
+    :span_id "tc04_gw1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc04-clean-multicall" ;
+    :hasResource :tc04_res_gateway .
+
+:tc04_span_rec1 a :Span ;
+    :span_id "tc04_rec1" ;
+    :parent_span_id "tc04_gw1" ;
+    :trace_id "trace-tc04-clean-multicall" ;
+    :hasResource :tc04_res_recommendation .
+
+:tc04_span_ana1 a :Span ;
+    :span_id "tc04_ana1" ;
+    :parent_span_id "tc04_gw1" ;
+    :trace_id "trace-tc04-clean-multicall" ;
+    :hasResource :tc04_res_analytics .
+
+:tc04_res_gateway a :Resource ;
+    :hasAttribute :tc04_attr_gateway_name .
+:tc04_attr_gateway_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "api-gateway-service" .
+
+:tc04_res_recommendation a :Resource ;
+    :hasAttribute :tc04_attr_rec_name .
+:tc04_attr_rec_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "recommendation-service" .
+
+:tc04_res_analytics a :Resource ;
+    :hasAttribute :tc04_attr_ana_name .
+:tc04_attr_ana_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "analytics-service" .
+
+
+#################################################################
+# TESTCASE 05 – FAN-IN WITHOUT FAN-OUT (NEGATIVE CONTROL FOR INTIMACY)
+# account -> summary
+# catalog -> summary
+# Purpose: fan-in exists, but no diverging node => NOT inappropriate intimacy
+#################################################################
+
+:tc05_span_acc1 a :Span ;
+    :span_id "tc05_acc1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc05-fanin-no-fanout" ;
+    :hasResource :tc05_res_account .
+
+:tc05_span_sum1 a :Span ;
+    :span_id "tc05_sum1" ;
+    :parent_span_id "tc05_acc1" ;
+    :trace_id "trace-tc05-fanin-no-fanout" ;
+    :hasResource :tc05_res_summary .
+
+:tc05_span_cat1 a :Span ;
+    :span_id "tc05_cat1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc05-fanin-no-fanout" ;
+    :hasResource :tc05_res_catalog .
+
+:tc05_span_sum2 a :Span ;
+    :span_id "tc05_sum2" ;
+    :parent_span_id "tc05_cat1" ;
+    :trace_id "trace-tc05-fanin-no-fanout" ;
+    :hasResource :tc05_res_summary .
+
+:tc05_res_account a :Resource ;
+    :hasAttribute :tc05_attr_account_name .
+:tc05_attr_account_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "account-service" .
+
+:tc05_res_catalog a :Resource ;
+    :hasAttribute :tc05_attr_catalog_name .
+:tc05_attr_catalog_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "catalog-service" .
+
+:tc05_res_summary a :Resource ;
+    :hasAttribute :tc05_attr_summary_name .
+:tc05_attr_summary_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "summary-service" .
+
+#################################################################
+# TESTCASE 06 – CYCLIC DEPENDENCY (ANTI-PATTERN)
+# inventory -> pricing -> promotions -> inventory (cycle)
+#
+# Note:
+# The additional pricing invocation (price2) is intentionally included
+# to reinforce the cyclic structure at the service-call level and to
+# reflect realistic traces in which cyclic dependencies often result
+# in repeated service interactions (overlapping with megaservice-like
+# characteristics).
+#################################################################
+
+:tc06_span_inv1 a :Span ;
+    :span_id "tc06_inv1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc06-cycle" ;
+    :hasResource :tc06_res_inventory .
+
+:tc06_span_price1 a :Span ;
+    :span_id "tc06_price1" ;
+    :parent_span_id "tc06_inv1" ;
+    :trace_id "trace-tc06-cycle" ;
+    :hasResource :tc06_res_pricing .
+
+:tc06_span_promo1 a :Span ;
+    :span_id "tc06_promo1" ;
+    :parent_span_id "tc06_price1" ;
+    :trace_id "trace-tc06-cycle" ;
+    :hasResource :tc06_res_promotions .
+
+# closes the cycle by making inventory a child of promotions
+:tc06_span_inv2 a :Span ;
+    :span_id "tc06_inv2" ;
+    :parent_span_id "tc06_promo1" ;
+    :trace_id "trace-tc06-cycle" ;
+    :hasResource :tc06_res_inventory .
+
+:tc06_span_price2 a :Span ;
+    :span_id "tc06_price2" ;
+    :parent_span_id "tc06_inv2" ;
+    :trace_id "trace-tc06-cycle" ;
+    :hasResource :tc06_res_pricing .
+
+:tc06_res_inventory a :Resource ;
+    :hasAttribute :tc06_attr_inventory_name .
+:tc06_attr_inventory_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "inventory-service" .
+
+:tc06_res_pricing a :Resource ;
+    :hasAttribute :tc06_attr_pricing_name .
+:tc06_attr_pricing_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "pricing-service" .
+
+:tc06_res_promotions a :Resource ;
+    :hasAttribute :tc06_attr_promotions_name .
+:tc06_attr_promotions_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "promotions-service" .
+
+#################################################################
+# TESTCASE 07 – MEGASERVICE TRACE (ANTI-PATTERN)
+# gateway -> recommendation
+# recommendation -> profile
+# gateway -> recommendation   (recommendation is called twice => megaservice)
+#################################################################
+
+:tc07_span_gw1 a :Span ;
+    :span_id "tc07_gw1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_gateway .
+
+# gateway calling recommendation (1st time)
+:tc07_span_gw2 a :Span ;
+    :span_id "tc07_gw2" ;
+    :parent_span_id "tc07_gw1" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_gateway .
+
+# recommendation-service is called by gateway (first call)
+:tc07_span_rec1 a :Span ;
+    :span_id "tc07_rec1" ;
+    :parent_span_id "tc07_gw2" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_recommendation .
+
+# recommendation calls profile
+:tc07_span_rec2 a :Span ;
+    :span_id "tc07_rec2" ;
+    :parent_span_id "tc07_rec1" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_recommendation .
+
+:tc07_span_prof1 a :Span ;
+    :span_id "tc07_prof1" ;
+    :parent_span_id "tc07_rec2" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_profile .
+
+# gateway calling recommendation (2nd time => MEGASERVICE)
+:tc07_span_gw3 a :Span ;
+    :span_id "tc07_gw3" ;
+    :parent_span_id "tc07_gw1" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_gateway .
+
+:tc07_span_rec3 a :Span ;
+    :span_id "tc07_rec3" ;
+    :parent_span_id "tc07_gw3" ;
+    :trace_id "trace-tc07-megaservice-001" ;
+    :hasResource :tc07_res_recommendation .
+
+:tc07_res_gateway a :Resource ;
+    :hasAttribute :tc07_attr_gateway_name .
+
+:tc07_attr_gateway_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "api-gateway-service" .
+
+:tc07_res_recommendation a :Resource ;
+    :hasAttribute :tc07_attr_rec_name .
+
+:tc07_attr_rec_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "recommendation-service" .
+
+:tc07_res_profile a :Resource ;
+    :hasAttribute :tc07_attr_profile_name .
+
+:tc07_attr_profile_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "profile-service" .
+
+
+#################################################################
+# TESTCASE 08 – WEAK SHARED PERSISTENCE (ANTI-PATTERN)
+# order-service and billing-service share same db.namespace (shared DB),
+# but different db.collection.name (no strong shared collection)
+#################################################################
+
+:tc08_span_order1 a :Span ;
+    :span_id "tc08_order1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc08-weak-sharedp" ;
+    :hasResource :tc08_res_order ;
+    :hasAttribute :tc08_order_db_ns ;
+    :hasAttribute :tc08_order_db_col .
+
+:tc08_span_bill1 a :Span ;
+    :span_id "tc08_bill1" ;
+    :parent_span_id "tc08_order1" ;
+    :trace_id "trace-tc08-weak-sharedp" ;
+    :hasResource :tc08_res_billing ;
+    :hasAttribute :tc08_bill_db_ns ;
+    :hasAttribute :tc08_bill_db_col .
+
+:tc08_res_order a :Resource ;
+    :hasAttribute :tc08_attr_order_name .
+:tc08_attr_order_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "order-service" .
+
+:tc08_res_billing a :Resource ;
+    :hasAttribute :tc08_attr_billing_name .
+:tc08_attr_billing_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "billing-service" .
+
+# shared DB (weak shared persistence)
+:tc08_order_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "commerce-db" .
+:tc08_bill_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "commerce-db" .
+
+# different collections (so not strong)
+:tc08_order_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "orders" .
+:tc08_bill_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "invoices" .
+
+
+#################################################################
+# TESTCASE 09 – STRONG SHARED PERSISTENCE (ANTI-PATTERN)
+# account-service and profile-service share same db.namespace AND db.collection.name
+#################################################################
+
+:tc09_span_acc1 a :Span ;
+    :span_id "tc09_acc1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc09-strong-sharedp" ;
+    :hasResource :tc09_res_account ;
+    :hasAttribute :tc09_acc_db_ns ;
+    :hasAttribute :tc09_acc_db_col .
+
+:tc09_span_prof1 a :Span ;
+    :span_id "tc09_prof1" ;
+    :parent_span_id "tc09_acc1" ;
+    :trace_id "trace-tc09-strong-sharedp" ;
+    :hasResource :tc09_res_profile ;
+    :hasAttribute :tc09_prof_db_ns ;
+    :hasAttribute :tc09_prof_db_col .
+
+:tc09_res_account a :Resource ;
+    :hasAttribute :tc09_attr_account_name .
+:tc09_attr_account_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "account-service" .
+
+:tc09_res_profile a :Resource ;
+    :hasAttribute :tc09_attr_profile_name .
+:tc09_attr_profile_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "profile-service" .
+
+# shared DB + shared collection (strong shared persistence)
+:tc09_acc_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "identity-db" .
+:tc09_prof_db_ns a :Attribute ;
+    :attr_key "db.namespace" ;
+    :attr_value "identity-db" .
+
+:tc09_acc_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "users" .
+:tc09_prof_db_col a :Attribute ;
+    :attr_key "db.collection.name" ;
+    :attr_value "users" .
+
+
+#################################################################
+# TESTCASE 10 – INAPPROPRIATE SERVICE INTIMACY (ANTI-PATTERN, COMPLEX)
+# Diverging node   : api-gateway-service
+# Converging node  : summary-service
+# Path 1: api-gateway -> account -> profile -> summary
+# Path 2: api-gateway -> catalog -> pricing -> summary
+#################################################################
+
+:tc10_span_gw1 a :Span ;
+    :span_id "tc10_gw1" ;
+    :parent_span_id "" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_gateway .
+
+# branch 1
+:tc10_span_acc1 a :Span ;
+    :span_id "tc10_acc1" ;
+    :parent_span_id "tc10_gw1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_account .
+
+:tc10_span_prof1 a :Span ;
+    :span_id "tc10_prof1" ;
+    :parent_span_id "tc10_acc1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_profile .
+
+:tc10_span_sum1 a :Span ;
+    :span_id "tc10_sum1" ;
+    :parent_span_id "tc10_prof1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_summary .
+
+# branch 2
+:tc10_span_cat1 a :Span ;
+    :span_id "tc10_cat1" ;
+    :parent_span_id "tc10_gw1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_catalog .
+
+:tc10_span_price1 a :Span ;
+    :span_id "tc10_price1" ;
+    :parent_span_id "tc10_cat1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_pricing .
+
+:tc10_span_sum2 a :Span ;
+    :span_id "tc10_sum2" ;
+    :parent_span_id "tc10_price1" ;
+    :trace_id "trace-tc10-intimacy-complex" ;
+    :hasResource :tc10_res_summary .
+
+:tc10_res_gateway a :Resource ;
+    :hasAttribute :tc10_attr_gateway_name .
+:tc10_attr_gateway_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "api-gateway-service" .
+
+:tc10_res_account a :Resource ;
+    :hasAttribute :tc10_attr_account_name .
+:tc10_attr_account_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "account-service" .
+
+:tc10_res_profile a :Resource ;
+    :hasAttribute :tc10_attr_profile_name .
+:tc10_attr_profile_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "profile-service" .
+
+:tc10_res_catalog a :Resource ;
+    :hasAttribute :tc10_attr_catalog_name .
+:tc10_attr_catalog_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "catalog-service" .
+
+:tc10_res_pricing a :Resource ;
+    :hasAttribute :tc10_attr_pricing_name .
+:tc10_attr_pricing_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "pricing-service" .
+
+:tc10_res_summary a :Resource ;
+    :hasAttribute :tc10_attr_summary_name .
+:tc10_attr_summary_name a :Attribute ;
+    :attr_key "service.name" ;
+    :attr_value "summary-service" .

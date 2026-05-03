@@ -1,0 +1,18 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+# DISTINCT avoids duplicates, but not permutations, therefore, see filter below
+SELECT DISTINCT ?gS1 ?gS2 ?dbR ?colR
+WHERE {
+    ?colR rdf:type :CollectionResource . 
+    ?gS1 rdf:type :GlobalService . 
+    ?gS2 rdf:type :GlobalService .
+    
+    ?colR :inDBResource ?dbR .
+    ?gS1 :accessesCollectionResource ?colR .
+    ?gS2 :accessesCollectionResource ?colR .
+    # Make sure, GlobalServices are different
+    FILTER (?gS1 != ?gS2)
+    # Make sure, permutations are excluded by lexicographical comparison
+    FILTER (STR(?gS1) < STR(?gS2))
+}

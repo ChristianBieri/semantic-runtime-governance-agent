@@ -1,0 +1,13 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+SELECT ?caller ?callee ?tRef (COUNT(?span) AS ?callingCount)
+WHERE {
+    ?caller rdf:type :TraceService .
+    ?callee rdf:type :TraceService .
+    ?caller :callsTraceService ?callee .
+    ?caller :callsTraceService_span ?span .
+    ?caller :trace_ref ?tRef .
+}
+GROUP BY ?caller ?callee ?tRef
+HAVING (COUNT(?span) >= 2)

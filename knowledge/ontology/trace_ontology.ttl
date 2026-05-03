@@ -1,0 +1,462 @@
+@prefix : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix traceontology: <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology/> .
+@base <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+
+<http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology> rdf:type owl:Ontology ;
+                                                                       rdfs:comment "Ontology that represents OpenTelemetry Protocol Protocol Buffers trace schema, opentelemetry.proto.trace.v1, including its dependencies common.v1 and resource.v1"@en .
+
+#################################################################
+#    Datatypes
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attributeValue
+:attributeValue rdf:type rdfs:Datatype ;
+                owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                      owl:unionOf ( xsd:boolean
+                                                    xsd:double
+                                                    xsd:integer
+                                                    xsd:string
+                                                  )
+                                    ] .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#spanKind
+:spanKind rdf:type rdfs:Datatype ;
+          rdfs:comment "Datatype for kind" ;
+          owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                owl:oneOf [ rdf:type rdf:List ;
+                                            rdf:first "CLIENT" ;
+                                            rdf:rest [ rdf:type rdf:List ;
+                                                       rdf:first "CONSUMER" ;
+                                                       rdf:rest [ rdf:type rdf:List ;
+                                                                  rdf:first "INTERNAL" ;
+                                                                  rdf:rest [ rdf:type rdf:List ;
+                                                                             rdf:first "PRODUCER" ;
+                                                                             rdf:rest [ rdf:type rdf:List ;
+                                                                                        rdf:first "SERVER" ;
+                                                                                        rdf:rest rdf:nil
+                                                                                      ]
+                                                                           ]
+                                                                ]
+                                                     ]
+                                          ]
+                              ] .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#statusCode
+:statusCode rdf:type rdfs:Datatype ;
+            rdfs:comment "Datatype for Status code" ;
+            owl:equivalentClass [ rdf:type rdfs:Datatype ;
+                                  owl:oneOf [ rdf:type rdf:List ;
+                                              rdf:first "STATUS_CODE_ERROR" ;
+                                              rdf:rest [ rdf:type rdf:List ;
+                                                         rdf:first "STATUS_CODE_OK" ;
+                                                         rdf:rest [ rdf:type rdf:List ;
+                                                                    rdf:first "STATUS_CODE_UNSET" ;
+                                                                    rdf:rest rdf:nil
+                                                                  ]
+                                                       ]
+                                            ]
+                                ] .
+
+
+#################################################################
+#    Object Properties
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasAttribute
+:hasAttribute rdf:type owl:ObjectProperty ;
+              rdfs:domain [ rdf:type owl:Class ;
+                            owl:unionOf ( :Event
+                                          :Link
+                                          :Resource
+                                          :Scope
+                                          :Span
+                                        )
+                          ] ;
+              rdfs:range :Attribute ;
+              rdfs:comment "Associates the classes Event, Link, Resource, Scope, Span with their descriptive attribute(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasEvent
+:hasEvent rdf:type owl:ObjectProperty ;
+          rdfs:domain :Span ;
+          rdfs:range :Event ;
+          rdfs:comment "Links a Span to its associated event(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasLink
+:hasLink rdf:type owl:ObjectProperty ;
+         rdfs:domain :Span ;
+         rdfs:range :Link ;
+         rdfs:comment "Links a Span to other Span(s), indicating causal or asynchronous relationship(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasParentSpan
+:hasParentSpan rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain :Span ;
+               rdfs:range :Span ;
+               rdfs:comment "Represents the relationship between Spans by linking a child span to its parent Span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasResource
+:hasResource rdf:type owl:ObjectProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain :Span ;
+             rdfs:range :Resource ;
+             rdfs:comment "Links a Span to the Resource context in which it was created"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasScope
+:hasScope rdf:type owl:ObjectProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain :Span ;
+          rdfs:range :Scope ;
+          rdfs:comment "Links a Span to its instrumentation Scope"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasSpan
+:hasSpan rdf:type owl:ObjectProperty ;
+         rdfs:domain :Trace ;
+         rdfs:range :Span ;
+         rdfs:comment "Represents the relationship between a Trace and its Span(s)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#hasStatus
+:hasStatus rdf:type owl:ObjectProperty ,
+                    owl:FunctionalProperty ;
+           rdfs:domain :Span ;
+           rdfs:range :Status ;
+           rdfs:comment "Associates a span with its final status information"@en .
+
+
+#################################################################
+#    Data properties
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attr_key
+:attr_key rdf:type owl:DatatypeProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain :Attribute ;
+          rdfs:range xsd:string ;
+          rdfs:comment "Attribute key" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#attr_value
+:attr_value rdf:type owl:DatatypeProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain :Attribute ;
+            rdfs:range :attributeValue ;
+            rdfs:comment "Attribute value" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#code
+:code rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain :Status ;
+      rdfs:range :statusCode ;
+      rdfs:comment "Status code" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_attributes_count
+:dropped_attributes_count rdf:type owl:DatatypeProperty ,
+                                   owl:FunctionalProperty ;
+                          rdfs:domain [ rdf:type owl:Class ;
+                                        owl:unionOf ( :Event
+                                                      :Link
+                                                      :Resource
+                                                      :Scope
+                                                      :Span
+                                                    )
+                                      ] ;
+                          rdfs:range xsd:nonNegativeInteger ;
+                          rdfs:comment "Number of dropped Event, Link, Resource, Scope, Span attributes" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_events_count
+:dropped_events_count rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :Span ;
+                      rdfs:range xsd:nonNegativeInteger ;
+                      rdfs:comment "Number of dropped Events" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#dropped_links_count
+:dropped_links_count rdf:type owl:DatatypeProperty ,
+                              owl:FunctionalProperty ;
+                     rdfs:domain :Span ;
+                     rdfs:range xsd:nonNegativeInteger ;
+                     rdfs:comment "Number of dropped Links" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#end_time_unix_nano
+:end_time_unix_nano rdf:type owl:DatatypeProperty ,
+                             owl:FunctionalProperty ;
+                    rdfs:domain :Span ;
+                    rdfs:range xsd:nonNegativeInteger ;
+                    rdfs:comment "End timestamp of the Span (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#flags
+:flags rdf:type owl:DatatypeProperty ,
+                owl:FunctionalProperty ;
+       rdfs:domain [ rdf:type owl:Class ;
+                     owl:unionOf ( :Link
+                                   :Span
+                                 )
+                   ] ;
+       rdfs:range xsd:nonNegativeInteger ;
+       rdfs:comment "Binary encoding for Trace-specific information (bits 0-7 represent the trace flags as defined by the World Wide Web Consortium (W3C) trace context specification, while bits 8-9 encode whether the parent span context was propagated remotely)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#kind
+:kind rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain :Span ;
+      rdfs:range :spanKind ;
+      rdfs:comment "Specifies additional relationships (besides parent/child relationships) between Spans, thereby providing a hint to tracing backend as how the Trace should be assembled" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#message
+:message rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain :Status ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Human-readable Status message" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#name
+:name rdf:type owl:DatatypeProperty ,
+               owl:FunctionalProperty ;
+      rdfs:domain [ rdf:type owl:Class ;
+                    owl:unionOf ( :Event
+                                  :Scope
+                                  :Span
+                                )
+                  ] ;
+      rdfs:range xsd:string ;
+      rdfs:comment "Human-readable description of the Spanâ€™s operation, name of the Event or name of the instrumentation Scope" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#parent_span_id
+:parent_span_id rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :Span ;
+                rdfs:range xsd:string ;
+                rdfs:comment "Unique identifier of the parent Span. Empty for root Spans (builds the hierarchy)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#schema_url
+:schema_url rdf:type owl:DatatypeProperty ,
+                     owl:FunctionalProperty ;
+            rdfs:domain [ rdf:type owl:Class ;
+                          owl:unionOf ( :Resource
+                                        :Scope
+                                      )
+                        ] ;
+            rdfs:range xsd:string ;
+            rdfs:comment """URL pointing to the schema that describes the structure and semantics 
+of the Resource or Scope""" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#span_id
+:span_id rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain [ rdf:type owl:Class ;
+                       owl:unionOf ( :Link
+                                     :Span
+                                   )
+                     ] ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Unique identifier for the Span within the Trace" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#start_time_unix_nano
+:start_time_unix_nano rdf:type owl:DatatypeProperty ,
+                               owl:FunctionalProperty ;
+                      rdfs:domain :Span ;
+                      rdfs:range xsd:nonNegativeInteger ;
+                      rdfs:comment "Start timestamp of the Span (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#time_unix_nano
+:time_unix_nano rdf:type owl:DatatypeProperty ,
+                         owl:FunctionalProperty ;
+                rdfs:domain :Event ;
+                rdfs:range xsd:nonNegativeInteger ;
+                rdfs:comment "Timestamp of the Event (Unix epoch, nanoseconds)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#trace_id
+:trace_id rdf:type owl:DatatypeProperty ,
+                   owl:FunctionalProperty ;
+          rdfs:domain [ rdf:type owl:Class ;
+                        owl:unionOf ( :Link
+                                      :Span
+                                      :Trace
+                                    )
+                      ] ;
+          rdfs:range xsd:string ;
+          rdfs:comment "Unique identifier for the Trace. Shared across all Spans in the same Trace" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#trace_state
+:trace_state rdf:type owl:DatatypeProperty ,
+                      owl:FunctionalProperty ;
+             rdfs:domain [ rdf:type owl:Class ;
+                           owl:unionOf ( :Link
+                                         :Span
+                                       )
+                         ] ;
+             rdfs:range xsd:string ;
+             rdfs:comment "Key-value pairs for vendor-specific extensions (e.g., vendor propagation, cloud context, hybrid systems)" .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#version
+:version rdf:type owl:DatatypeProperty ,
+                  owl:FunctionalProperty ;
+         rdfs:domain :Scope ;
+         rdfs:range xsd:string ;
+         rdfs:comment "Version of the instrumentation Scope" .
+
+
+#################################################################
+#    Classes
+#################################################################
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Attribute
+:Attribute rdf:type owl:Class ;
+           rdfs:subClassOf [ rdf:type owl:Restriction ;
+                             owl:onProperty :attr_key ;
+                             owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                             owl:onDataRange xsd:string
+                           ] ,
+                           [ rdf:type owl:Restriction ;
+                             owl:onProperty :attr_value ;
+                             owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                             owl:onDataRange :attributeValue
+                           ] ;
+           rdfs:comment "Keyâ€“value metadata element describing details of the classes Event, Link, Resource, Scope or Span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Event
+:Event rdf:type owl:Class ;
+       rdfs:subClassOf [ rdf:type owl:Restriction ;
+                         owl:onProperty :name ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onDataRange xsd:string
+                       ] ,
+                       [ rdf:type owl:Restriction ;
+                         owl:onProperty :time_unix_nano ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onDataRange xsd:nonNegativeInteger
+                       ] ;
+       rdfs:comment "Time-stamped annotation for a span that provides a meaningful point in time"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Link
+:Link rdf:type owl:Class ;
+      rdfs:subClassOf [ rdf:type owl:Restriction ;
+                        owl:onProperty :span_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :trace_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ;
+      owl:hasKey ( :span_id
+                   :trace_id
+                 ) ;
+      rdfs:comment "References another span (in same or different trace) to express causal or asynchronous relationships across traces"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Resource
+:Resource rdf:type owl:Class ;
+          rdfs:comment "Describes the service/component producing the span (e.g., service name, host, deployment)"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Scope
+:Scope rdf:type owl:Class ;
+       rdfs:comment "Instrumentation scope (e.g., library name and version) that produces the span data"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Span
+:Span rdf:type owl:Class ;
+      rdfs:subClassOf [ rdf:type owl:Restriction ;
+                        owl:onProperty :end_time_unix_nano ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:nonNegativeInteger
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :name ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :span_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :start_time_unix_nano ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:nonNegativeInteger
+                      ] ,
+                      [ rdf:type owl:Restriction ;
+                        owl:onProperty :trace_id ;
+                        owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                        owl:onDataRange xsd:string
+                      ] ;
+      owl:hasKey ( :span_id
+                   :trace_id
+                 ) ;
+      rdfs:comment "Single unit of work or operation within a trace"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Status
+:Status rdf:type owl:Class ;
+        rdfs:subClassOf [ rdf:type owl:Restriction ;
+                          owl:onProperty :code ;
+                          owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                          owl:onDataRange :statusCode
+                        ] ;
+        rdfs:comment "Final status of the span"@en .
+
+
+###  http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#Trace
+:Trace rdf:type owl:Class ;
+       rdfs:subClassOf [ rdf:type owl:Restriction ;
+                         owl:onProperty :hasSpan ;
+                         owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                         owl:onClass :Span
+                       ] ;
+       owl:hasKey ( :trace_id
+                  ) ;
+       rdfs:comment "Logical composition of one or more spans"@en .
+
+#################################################################
+#    General axioms
+#################################################################
+
+[ rdf:type owl:AllDisjointClasses ;
+  owl:members ( :Attribute
+                :Event
+                :Link
+                :Resource
+                :Scope
+                :Span
+                :Status
+                :Trace
+              )
+] .
+
+
+###  Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi

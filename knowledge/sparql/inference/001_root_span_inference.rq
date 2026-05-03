@@ -1,0 +1,17 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+#################################################################
+#    RootSpanInferenceShape
+#################################################################
+
+INSERT {
+    ?s rdf:type :RootSpan .
+}
+WHERE {
+    ?s rdf:type :Span .
+    # OPTIONAL to make sure capturing parent spans which may not have set parent_span_id
+    OPTIONAL { ?s :parent_span_id ?pSid . }
+    # Therefore, RootSpans are either spans without parent_span_id (!BOUND) or the ones having an empty parent_span_id  
+    FILTER(!BOUND(?pSid) || STR(?pSid) = "")
+}

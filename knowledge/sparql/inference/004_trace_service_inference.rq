@@ -1,0 +1,24 @@
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#>
+
+#################################################################
+#    TraceServiceInferenceShape
+#################################################################
+
+INSERT {
+    ?tSvc rdf:type :TraceService .
+    ?tSvc :trace_ref ?tId .
+    ?tSvc :global_service_ref ?gSvc .
+    ?s :belongsToTraceService ?tSvc .
+}
+WHERE {
+    ?s rdf:type :Span .
+    ?s :belongsToGlobalService ?gSvc .
+    ?s :trace_id ?tId .
+    # Generate deterministic hash-based IRI for the Service individual and bind it to ?tSvc 
+    # so that it can be used within the CONSTRUCT statement
+    BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#traceSvc_", SHA256(CONCAT(STR(?gSvc), ?tId)))) AS ?tSvc)
+}

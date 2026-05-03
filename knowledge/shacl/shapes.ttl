@@ -1,0 +1,162 @@
+@prefix : <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix traceontology: <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology/> .
+@base <http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#> .
+
+#################################################################
+#    CallsSpanInferenceShape
+#################################################################
+
+# SHACL rule
+:CallsSpanInferenceShape
+	a sh:NodeShape ;
+	sh:targetClass :Span ;
+	sh:rule [
+		a sh:SPARQLRule ;
+		sh:construct """
+            CONSTRUCT {
+                ?this :callsSpan ?child .
+            } 
+            WHERE {
+                # Extract IDs to compare
+                ?this :span_id ?sid .
+                ?child :parent_span_id ?pSid .
+                # Comparison to make sure that span_id and parent_span_id are identical
+                FILTER(?pSid = ?sid)
+                # Exclude root spans from appearing as children
+                # A span with an empty parent_span_id has no parent and must not be treated as a child
+                FILTER(STR(?pSid) != "")
+            }
+			""" ;
+	] ;  
+.
+
+#################################################################
+#    GlobalServiceInferenceShape
+#################################################################
+
+# SHACL rule
+:GlobalServiceInferenceShape
+	a sh:NodeShape ;
+	sh:targetClass :Span ;
+	sh:rule [
+		a sh:SPARQLRule ;
+		sh:construct """
+            CONSTRUCT {
+                ?gSvc rdf:type :GlobalService .
+                ?gSvc :service_name ?av .
+                ?this :belongsToGlobalService ?gSvc .
+            }
+            WHERE {
+                ?this :hasResource ?r .
+                ?r :hasAttribute ?a .
+                ?a :attr_key "service.name" .
+                ?a :attr_value ?av .
+                # Generate deterministic IRI for the Service individual and bind it to ?gSvc 
+                # so that it can be used within the CONSTRUCT statement
+                BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#globalSvc_", ENCODE_FOR_URI(?av))) AS ?gSvc)
+            }
+			""" ;
+	] ;
+.
+
+#################################################################
+#    TraceServiceInferenceShape
+#################################################################
+
+# SHACL rule
+:TraceServiceInferenceShape
+	a sh:NodeShape ;
+	sh:targetClass :Span ;
+	sh:rule [
+		a sh:SPARQLRule ;
+		sh:construct """
+            CONSTRUCT {
+                ?tSvc rdf:type :TraceService .
+                ?tSvc :trace_ref ?tId .
+                ?tSvc :global_service_ref ?gSvc .
+                ?this :belongsToTraceService ?tSvc .
+            }
+            WHERE {
+                ?this rdf:type :Span .
+                ?this :belongsToGlobalService ?gSvc .
+                ?this :trace_id ?tId .
+                # Generate deterministic hash-based IRI for the Service individual and bind it to ?tSvc 
+                # so that it can be used within the CONSTRUCT statement
+                BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#traceSvc_", SHA256(CONCAT(STR(?gSvc), ?tId)))) AS ?tSvc)
+            }
+			""" ;
+	] ;
+.
+
+#################################################################
+#    CallsTraceServiceInferenceShape, enriched for Megaservice
+#################################################################
+
+# SHACL rule
+:CallsTraceServiceInferenceShape
+	a sh:NodeShape ;
+	sh:targetClass :Span ;
+	sh:rule [
+		a sh:SPARQLRule ;
+		sh:construct """
+            CONSTRUCT {
+                ?pTraceSvc :callsTraceService ?cTraceSvc .
+                ?pTraceSvc :callsTraceService_span ?this .
+            }
+            WHERE {
+                ?this :callsSpan ?child .
+                ?this :belongsToTraceService ?pTraceSvc .
+                ?child  :belongsToTraceService ?cTraceSvc .
+
+                # Make sure, self-service calls are prevented
+                FILTER(?pTraceSvc != ?cTraceSvc)
+            }
+			""" ;
+	] ;
+.
+
+#################################################################
+#    DBCollectionInferenceShape
+#################################################################
+
+# SHACL rule
+:DBCollectionInferenceShape
+	a sh:NodeShape ;
+	sh:targetClass :Span ;
+	sh:rule [
+		a sh:SPARQLRule ;
+		sh:construct """
+            CONSTRUCT {
+                ?dbR rdf:type :DBResource .
+                ?dbR :db_namespace ?ns .
+                ?gSvc :accessesDBResource ?dbR .
+
+                ?colR rdf:type :CollectionResource .
+                ?colR :collection_name ?col .
+                ?colR :inDBResource ?dbR .
+                ?gSvc :accessesCollectionResource ?colR .
+            }
+            WHERE {
+                ?this rdf:type :Span . 
+                ?this :hasAttribute ?a1 .
+                ?a1 :attr_key "db.namespace" .
+                ?a1 :attr_value ?ns .
+
+                ?this :hasAttribute ?a2 .
+                ?a2 :attr_key "db.collection.name" .
+                ?a2 :attr_value ?col .
+
+                ?this :belongsToGlobalService ?gSvc .
+
+                BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#db_resource_", ENCODE_FOR_URI(?ns))) AS ?dbR)
+                BIND(IRI(CONCAT("http://www.semanticweb.org/christianbieri/mt/mscbiscs/traceontology#col_resource_",ENCODE_FOR_URI(?ns), "_", ENCODE_FOR_URI(?col))) AS ?colR)
+            }
+			""" ;
+	] ;
+.
